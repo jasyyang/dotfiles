@@ -144,7 +144,9 @@ vim.diagnostic.config {
     end,
   },
   virtual_lines = false,
-  jump = { float = true },
+  jump = {
+    on_jump = function(_, bufnr) vim.diagnostic.open_float { bufnr = bufnr, scope = 'cursor', focus = false } end,
+  },
 }
 
 vim.api.nvim_create_autocmd('CursorHold', {

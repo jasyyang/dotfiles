@@ -35,6 +35,17 @@ return {
         python = { 'mypy' },
       }
 
+      -- Only keep linters whose command is installed, so a machine without
+      -- mypy/markdownlint doesn't error after every :w.
+      for ft, names in pairs(lint.linters_by_ft) do
+        lint.linters_by_ft[ft] = vim.tbl_filter(function(name)
+          local linter = lint.linters[name]
+          local cmd = type(linter) == 'table' and linter.cmd or name
+          if type(cmd) == 'function' then cmd = cmd() end
+          return vim.fn.executable(cmd) == 1
+        end, names)
+      end
+
       -- To allow other plugins to add linters to require('lint').linters_by_ft,
       -- instead set linters_by_ft like this:
       -- lint.linters_by_ft = lint.linters_by_ft or {}
